@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MediviTag</title>
+<meta name="description" content="MediviTag: etiqueta pasiva que avisa si un medicamento refrigerado (2 a 8 °C) estuvo expuesto a calor, congelación o humedad. Prototipo del CBTis 228, Parral, Chihuahua.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Hanken+Grotesk:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, health information for patients and clinic staff: calm, clear, trustworthy
+   IDEA the label itself, printed large: a pharmacy sticker you can test with a thermometer
+   PICTURE the 10x15 cm MediviTag drawn big, reacting live to a temperature slider and a humidity switch
+   COLOUR cold-chain blue ground band, white label, heat red, frost cyan, humidity pink as accents
+   TYPE Hanken Grotesk 800 display + Atkinson Hyperlegible text (made for low-vision readers)
+   LAYOUT laptop: title + controls left, label right in the blue band; phone: title, label, controls stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1622);--ink:light-dark(#0e1b2a,#e8f0f8);--soft:light-dark(#4a5b6d,#a8b8c8);--line:light-dark(#d6dfe8,#24384c);--band:light-dark(#0b4f8a,#0a2c4d);--bandink:#ffffff;--ice:light-dark(#e6f3fc,#10263a);--heat:#d8262c;--frost:#2aa7d8;--hum:#c2407a;--ok:light-dark(#1d7a46,#4cc282);--panel:light-dark(#f4f8fb,#112233)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Hanken Grotesk",system-ui,sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0}
+h2{font-size:clamp(28px,3.6vw,40px);margin-bottom:.5em}
+h3{font-size:21px;margin-bottom:.3em}
+p{margin:0 0 .8em}
+a{color:inherit}
+.band{padding-block:clamp(32px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding-block:14px;font-size:15px}
+nav b{font-family:"Hanken Grotesk";font-size:20px;margin-right:auto}
+nav a{text-decoration:none;opacity:.9}
+nav a:hover{text-decoration:underline}
+.hero{background:var(--band);color:var(--bandink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 8px);padding-bottom:0}
+.hero .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center;padding-block:clamp(20px,4vw,48px) clamp(32px,5vw,64px)}
+.hero h1{font-size:clamp(36px,4.6vw,56px);margin-bottom:.35em}
+.hero p{font-size:18px;opacity:.95;max-width:34em}
+.ctrl{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:16px 18px;margin-top:18px}
+.ctrl label{display:flex;justify-content:space-between;font-weight:700;gap:12px}
+.ctrl output{font-family:"Hanken Grotesk";font-size:28px;font-weight:800;white-space:nowrap}
+input[type=range]{width:100%;height:44px;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--frost) 0 23%,#9fb3c4 23% 30.7%,#7fd39c 30.7% 53.8%,#9fb3c4 53.8% 61.5%,var(--heat) 61.5%)}
+input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--frost) 0 23%,#9fb3c4 23% 30.7%,#7fd39c 30.7% 53.8%,#9fb3c4 53.8% 61.5%,var(--heat) 61.5%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid #0e1b2a;margin-top:-9px}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid #0e1b2a}
+input[type=range]:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.ticks{position:relative;height:18px;font-size:13px;opacity:.85}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.ticks span:first-child{transform:none}.ticks span:last-child{transform:translateX(-100%)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+button{font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid #fff;background:transparent;color:#fff;cursor:pointer}
+button:hover{background:rgba(255,255,255,.15)}
+button[aria-pressed=true]{background:#fff;color:var(--band)}
+.status{margin-top:14px;padding:12px 14px;border-radius:10px;font-weight:700;background:#fff;color:#0e1b2a;display:flex;gap:10px;align-items:flex-start}
+.status i{flex:none;width:14px;height:14px;border-radius:50%;margin-top:6px;background:var(--ok)}
+.status.warn i{background:#e0a100}.status.stop i{background:var(--heat)}
+.fig{position:relative;aspect-ratio:3/2.15;width:100%}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 10px 18px rgba(0,0,0,.25))}
+.note{font-size:13px;opacity:.85;margin-top:8px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.lead{font-size:19px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}
+.facts div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.facts b{display:block;font-family:"Hanken Grotesk";font-size:26px;white-space:nowrap}
+.facts span{font-size:14px;color:var(--soft)}
+.ice{background:var(--ice)}
+.zones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.zone{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column}
+.zone svg{width:100%;height:110px;margin-bottom:10px}
+.zone .n{font-family:"Hanken Grotesk";font-weight:800;font-size:15px;color:var(--soft)}
+.zone dl{margin:auto 0 0;font-size:15px}
+.zone dt{font-weight:700;margin-top:8px}
+.zone dd{margin:0}
+.scale{margin-top:28px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px}
+.bar{display:grid;grid-template-columns:23fr 7.7fr 23.1fr 7.7fr 38.5fr;height:42px;border-radius:8px;overflow:hidden;font-size:13px;font-weight:700;color:#fff;text-align:center}
+.bar span{display:flex;align-items:center;justify-content:center;padding:0 4px;line-height:1.1}
+.scale .lbl{display:grid;grid-template-columns:23fr 7.7fr 23.1fr 7.7fr 38.5fr;font-size:13px;color:var(--soft);margin-top:6px}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:12px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start}
+.steps li::before{content:counter(s);width:36px;height:36px;border-radius:50%;background:var(--band);color:#fff;display:grid;place-items:center;font-weight:700;font-family:"Hanken Grotesk"}
+.verdict{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-bottom:18px}
+.verdict div{border-radius:14px;padding:18px;color:#fff}
+.verdict .g{background:#1d7a46}.verdict .r{background:var(--heat)}
+.verdict b{font-family:"Hanken Grotesk";font-size:22px;display:block;margin-bottom:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700}
+.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.who div{border-top:4px solid var(--band);padding-top:12px}
+.warnbox{border-left:5px solid #e0a100;background:var(--panel);padding:16px 18px;border-radius:0 12px 12px 0}
+.contact{background:var(--band);color:#fff}
+.contact .two{align-items:start}
+.card{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:18px}
+.card p{margin:0 0 6px}
+.card b{font-size:20px;white-space:nowrap}
+.dl{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:10px;background:#fff;color:var(--band);font-weight:700;text-decoration:none;margin-top:10px}
+footer{font-size:14px;color:var(--soft)}
+@media(max-width:900px){.hero .grid,.two{grid-template-columns:minmax(0,1fr)}.zones{grid-template-columns:repeat(2,minmax(0,1fr))}.hero .grid>.fig{order:-1}}
+@media(max-width:600px){.zones,.who,.verdict{grid-template-columns:minmax(0,1fr)}nav a{font-size:14px}table{font-size:13px}th,td{padding:8px 6px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);font-weight:700;flex:none;max-width:40%}.bar{font-size:11px}.scale .lbl span:nth-child(2),.scale .lbl span:nth-child(4){visibility:hidden}}
+@media(prefers-reduced-motion:no-preference){.anim{transition:all .5s ease}}
+</style>
+</head>
+<body>
+
+<header class="hero band">
+<div class="wrap">
+<nav aria-label="Secciones"><b>MediviTag</b><a href="#que-es">Qué es</a><a href="#zonas">Las 4 zonas</a><a href="#que-hacer">Qué hacer</a><a href="#para-quien">Para quién</a><a href="#contacto">Contacto</a></nav>
+<div class="grid">
+<div>
+<h1>Sabe si tu medicamento se mantuvo en frío</h1>
+<p>MediviTag es una etiqueta adhesiva para insulinas, vacunas y otros medicamentos que se guardan de 2 a 8 °C. Si estuvieron expuestos a calor, congelación o humedad, la etiqueta lo marca a simple vista y no se borra.</p>
+<div class="ctrl">
+<label for="temp">Prueba la etiqueta: temperatura <output id="tv">5 °C</output></label>
+<input type="range" id="temp" min="-6" max="20" step="1" value="5" aria-describedby="st">
+<div class="ticks" aria-hidden="true"><span style="left:0">-6</span><span style="left:23%">0</span><span style="left:30.7%">2</span><span style="left:53.8%">8</span><span style="left:61.5%">10</span><span style="left:100%">20 °C</span></div>
+<div class="btns"><button id="hum" aria-pressed="false">Simular humedad</button><button id="reset">Etiqueta nueva</button></div>
+<div class="status" id="st" role="status"><i></i><span>Todo normal. La etiqueta está en su estado inicial.</span></div>
+</div>
+</div>
+<div class="fig" id="labelfig" aria-label="Ilustración de la etiqueta MediviTag con sus cuatro zonas"><svg id="tag" viewBox="0 0 300 215" role="img"></svg></div>
+</div>
+</div>
+</header>
+
+<section class="band" id="que-es">
+<div class="wrap two">
+<div>
+<h2>Una etiqueta pasiva, sin baterías ni chips</h2>
+<p class="lead">Se pega por fuera de la caja o frasco del medicamento. Tiene tres sensores visuales y un código QR. No necesita electricidad, calibración ni internet para leer los sensores.</p>
+<p>La fecha de caducidad solo vale si el medicamento se conservó bien. Un corte de luz, un traslado sin hielera o un frasco pegado al congelador pueden dañarlo sin que se note. Los registradores electrónicos de temperatura son caros y necesitan baterías, así que no se usan en cada envase. MediviTag busca ser una opción sencilla y económica para cada caja.</p>
+<p>Los cambios de las zonas de calor y frío son irreversibles: aunque el medicamento vuelva al refrigerador, la marca se queda.</p>
+</div>
+<div>
+<div class="facts">
+<div><b>10 × 15 cm</b><span>tamaño de la etiqueta</span></div>
+<div><b>2 a 8 °C</b><span>rango de conservación</span></div>
+<div><b>4 zonas</b><span>calor, frío, humedad y QR</span></div>
+<div><b>$21.99</b><span>costo de materiales por pieza (MXN)</span></div>
+</div>
+<div class="warnbox" style="margin-top:18px"><b>Prototipo en validación.</b> MediviTag se está probando en el laboratorio del CBTis 228. Úsala como apoyo visual y no como único criterio. En caso de duda consulta al personal de salud y sigue las indicaciones del fabricante.</div>
+</div>
+</div>
+</section>
+
+<section class="band ice" id="zonas">
+<div class="wrap">
+<h2>Cómo leer las 4 zonas</h2>
+<p class="lead" style="max-width:44em">Revisa la etiqueta cada vez que vayas a usar el medicamento, al recibirlo, después de un traslado o de un apagón. No hace falta despegarla.</p>
+<div class="zones" id="zonecards"></div>
+<div class="scale">
+<h3>Dónde se activa cada zona</h3>
+<div class="scroll"><div class="bar"><span style="background:var(--frost)">Congelación: Zona 2</span><span style="background:#8a9bab">Gris</span><span style="background:#1d7a46">Rango correcto 2 a 8 °C</span><span style="background:#8a9bab">Gris</span><span style="background:var(--heat)">Calor: Zona 1</span></div>
+<div class="lbl"><span>menos de 0 °C</span><span>0 a 2 °C</span><span></span><span>8 a 10 °C</span><span>más de 10 °C</span></div></div>
+<p style="margin-top:12px;font-size:15px"><b>Cuidado con las franjas grises.</b> Entre 0 y 2 °C y entre 8 y 10 °C el medicamento ya está fuera de rango, pero la etiqueta todavía no se activa. Usa un termómetro de refrigerador y corrige la temperatura de inmediato.</p>
+</div>
+</div>
+</section>
+
+<section class="band" id="que-hacer">
+<div class="wrap two">
+<div>
+<h2>Qué hacer según lo que veas</h2>
+<div class="verdict">
+<div class="g"><b>Todo normal</b>Barra sin color, celda lisa y tarjeta en su color de referencia. Conserva de 2 a 8 °C y sigue las indicaciones de tu médico.</div>
+<div class="r"><b>Alto: no usar aún</b>Barra roja, celda con grumos o tarjeta de otro color. No lo uses ni lo tires por tu cuenta.</div>
+</div>
+<h3>Si alguna zona está activada</h3>
+<ol class="steps">
+<li><span>Separa el medicamento con una nota que diga «NO USAR hasta consultar» y mantenlo en el refrigerador.</span></li>
+<li><span>Anota fecha, hora, qué zona se activó y qué pudo pasar (apagón, traslado, falla del refrigerador).</span></li>
+<li><span>Lleva el envase con la etiqueta puesta al médico, la farmacia o el centro de salud y muestra tus notas.</span></li>
+<li><span>Si el personal de salud decide desecharlo, tira la etiqueta junto con el envase.</span></li>
+</ol>
+</div>
+<div>
+<h3>Lo que no debes hacer</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Zona activada</th><th>Qué significa</th><th>No hagas esto</th></tr></thead>
+<tbody>
+<tr><td data-l="Zona">1 · Calor</td><td data-l="Significa">Estuvo arriba de 10 °C</td><td data-l="No hagas">Enfriarlo rápido en el congelador</td></tr>
+<tr><td data-l="Zona">2 · Frío</td><td data-l="Significa">Estuvo abajo de 0 °C</td><td data-l="No hagas">Descongelarlo o probar si aún sirve</td></tr>
+<tr><td data-l="Zona">3 · Humedad</td><td data-l="Significa">Se alcanzó el nivel de activación de la tarjeta</td><td data-l="No hagas">Secar el envase y seguir usándolo sin consultar</td></tr>
+<tr><td data-l="Zona">Dos o más</td><td data-l="Significa">Hubo más de una exposición</td><td data-l="No hagas">Quitar la etiqueta o pegar otra encima</td></tr>
+</tbody></table></div>
+<h3 style="margin-top:24px">Para colocarla</h3>
+<p style="font-size:15px">Con el medicamento ya frío, limpia y seca una zona plana del envase. Revisa que las zonas 1, 2 y 3 estén en estado normal, despega el respaldo sin tocar el adhesivo y presiona toda la etiqueta sin apretar la barra, la celda ni la tarjeta. No tapes la leyenda de conservación, el lote ni la caducidad. Anota la fecha en un cuaderno. Guarda las etiquetas nuevas en refrigeración.</p>
+</div>
+</div>
+</section>
+
+<section class="band ice" id="para-quien">
+<div class="wrap">
+<h2>Para quién es</h2>
+<div class="who">
+<div><h3>Pacientes y cuidadores</h3><p>Quienes guardan insulina o vacunas en el refrigerador de casa y quieren saber, antes de usarlas, si se mantuvieron en frío.</p></div>
+<div><h3>Personal de salud</h3><p>Hospitales y centros de salud que reciben, almacenan y entregan medicamentos refrigerados, y revisan cada caja al llegar un lote.</p></div>
+<div><h3>Farmacias locales</h3><p>Encargados de farmacia en Parral, Chihuahua y municipios cercanos, donde el clima y los traslados dificultan el control de temperatura.</p></div>
+</div>
+<div class="warnbox" style="margin-top:24px">La etiqueta indica que hubo una exposición fuera de rango, pero no cuánto tiempo duró. Algunos medicamentos toleran cambios breves, por eso la decisión final es del personal de salud y del fabricante. El QR requiere celular con internet y su ficha no sustituye la receta ni el instructivo.</div>
+</div>
+</section>
+
+<section class="band contact" id="contacto">
+<div class="wrap two">
+<div>
+<h2>Equipo y contacto</h2>
+<p class="lead">MediviTag es un prototipo tecnológico del XXIX Concurso Nacional de Prototipos y Proyectos de Emprendimiento (CNPyPE) 2027, desarrollado en el CBTis 228 de Parral, Chihuahua, con registro 27-AT2346.</p>
+<p>Autores: Dereck Misael Estrada Juárez y Reily David Arreola Ramírez, con el apoyo de un asesor técnico y un asesor metodológico.</p>
+<a class="dl" href="manual-medivitag.pdf">Descargar el manual de usuario (PDF)</a>
+</div>
+<div class="card">
+<p>Teléfono</p><p><b><a href="tel:+526271506078">627 150 6078</a></b></p>
+<p style="margin-top:14px">Correo</p><p><b style="white-space:normal;overflow-wrap:anywhere"><a href="mailto:Medivi.Tag.equipo@gmail.com">Medivi.Tag.equipo@gmail.com</a></b></p>
+<p style="margin-top:14px">Plantel</p><p><b>CBTis 228</b> · Parral, Chihuahua</p>
+</div>
+</div>
+</section>
+
+<footer class="band" style="padding-block:24px">
+<div class="wrap"><p>MediviTag no reemplaza la evaluación del personal de salud. Ilustraciones de la etiqueta con fines explicativos; el orden de las zonas es el del prototipo y los colores de la tarjeta de humedad pueden variar. Manual versión 1.0, diciembre 2026.</p></div>
+</footer>
+
+<script>
+{
+const S={t:5,heat:false,cold:false,hum:false};
+const $=id=>document.getElementById(id);
+let seed=228;
+const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const qrCells=[];
+for(let y=0;y<15;y++)for(let x=0;x<15;x++){const f=(x<4&&y<4)||(x>10&&y<4)||(x<4&&y>10);if(!f&&rnd()>.52)qrCells.push([x,y])}
+const finder=(x,y,s)=>`<rect x="${x}" y="${y}" width="${s*4}" height="${s*4}" fill="#0e1b2a"/><rect x="${x+s*.6}" y="${y+s*.6}" width="${s*2.8}" height="${s*2.8}" fill="#fff"/><rect x="${x+s*1.2}" y="${y+s*1.2}" width="${s*1.6}" height="${s*1.6}" fill="#0e1b2a"/>`;
+const qr=(ox,oy,s)=>finder(ox,oy,s)+finder(ox+s*11,oy,s)+finder(ox,oy+s*11,s)+qrCells.map(([x,y])=>`<rect x="${ox+x*s}" y="${oy+y*s}" width="${s}" height="${s}" fill="#0e1b2a"/>`).join('');
+const heatBar=(x,y,h,on)=>`<rect x="${x}" y="${y}" width="22" height="${h}" rx="11" fill="#eef3f7" stroke="#9fb0c0" stroke-width="1.5"/><rect class="anim" x="${x+4}" y="${on?y+4:y+h-4}" width="14" height="${on?h-8:0}" rx="7" fill="#d8262c"/><rect x="${x+4}" y="${y+6}" width="4" height="${h-16}" rx="2" fill="#fff" opacity=".8"/>`;
+const coldCell=(cx,cy,r,on)=>{let s=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${on?'#dfeef6':'#f3e7c4'}" stroke="#9fb0c0" stroke-width="1.5"/>`;if(on){let q=7;for(let i=0;i<14;i++){q=q*16807%2147483647;const a=q/2147483647*6.28;q=q*16807%2147483647;const d=q/2147483647*(r-7);s+=`<circle cx="${(cx+Math.cos(a)*d).toFixed(1)}" cy="${(cy+Math.sin(a)*d).toFixed(1)}" r="${2.5+i%3*1.4}" fill="#c9a84c"/>`}}else s+=`<ellipse cx="${cx-r*.35}" cy="${cy-r*.4}" rx="${r*.3}" ry="${r*.16}" fill="#fff" opacity=".6"/>`;return s};
+const humCard=(x,y,w,h,on)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#fff" stroke="#9fb0c0" stroke-width="1.5"/><text x="${x+w/2}" y="${y+11}" text-anchor="middle" font-size="7" font-weight="700" fill="#4a5b6d" font-family="Hanken Grotesk,sans-serif">HUMEDAD</text><circle class="anim" cx="${x+w/2}" cy="${y+h/2+5}" r="${w/3.2}" fill="${on?'#d65a95':'#4a8fd4'}"/><circle cx="${x+w/2}" cy="${y+h-9}" r="4" fill="#4a8fd4"/><text x="${x+w/2+7}" y="${y+h-6.5}" font-size="6" fill="#4a5b6d" font-family="sans-serif">ref.</text>`;
+function drawTag(){
+const svg=$('tag');
+const cols=[18,88,158,228];const top=48,h=116;
+const cap=(i,a,b,on)=>`<text x="${cols[i]+27}" y="${top+h+20}" text-anchor="middle" font-size="11" font-weight="700" fill="${on?'#d8262c':'#0e1b2a'}" font-family="Hanken Grotesk,sans-serif">${a}</text><text x="${cols[i]+27}" y="${top+h+33}" text-anchor="middle" font-size="9" fill="#4a5b6d" font-family="sans-serif">${b}</text>`;
+const num=i=>`<circle cx="${cols[i]+6}" cy="${top+4}" r="7" fill="#0b4f8a"/><text x="${cols[i]+6}" y="${top+7.5}" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="sans-serif">${i+1}</text>`;
+svg.innerHTML=`<rect x="2" y="2" width="296" height="211" rx="12" fill="#ffffff"/><rect x="2" y="2" width="296" height="34" rx="12" fill="#0b4f8a"/><rect x="2" y="24" width="296" height="12" fill="#0b4f8a"/>
+<text x="16" y="25" font-size="16" font-weight="800" fill="#fff" font-family="Hanken Grotesk,sans-serif">MediviTag</text><text x="284" y="24" text-anchor="end" font-size="11" font-weight="700" fill="#fff" font-family="sans-serif">Conservar 2–8 °C</text>
+${[1,2,3].map(i=>`<line x1="${cols[i]-8}" y1="${top}" x2="${cols[i]-8}" y2="${top+h+34}" stroke="#d6dfe8" stroke-dasharray="3 3"/>`).join('')}
+${num(0)}${heatBar(cols[0]+16,top+8,h-10,S.heat)}
+${num(1)}${coldCell(cols[1]+27,top+h/2+3,25,S.cold)}
+${num(2)}${humCard(cols[2]+4,top+18,48,h-32,S.hum)}
+${num(3)}<g>${qr(cols[3]+2,top+30,3.4)}</g>
+${cap(0,S.heat?'Activada':'Calor','más de 10 °C',S.heat)}${cap(1,S.cold?'Activada':'Frío','menos de 0 °C',S.cold)}${cap(2,S.hum?'Activada':'Humedad','cambia de color',S.hum)}${cap(3,'Escanea','ficha digital',false)}`;
+}
+function status(){
+const st=$('st'),t=S.t;let cls='',msg='';
+const act=[S.heat&&'calor (Zona 1)',S.cold&&'congelación (Zona 2)',S.hum&&'humedad (Zona 3)'].filter(Boolean);
+if(act.length){cls='stop';msg=`Alto: la etiqueta marca ${act.join(' y ')}. No usar ni desechar; consulta al personal de salud. La marca no se borra aunque regreses al rango.`}
+else if(t<2||t>8){cls='warn';msg=`A ${t} °C el medicamento está fuera de rango, pero la etiqueta todavía no avisa. Corrige la temperatura.`}
+else msg=`A ${t} °C todo está en rango. Mueve el control para ver cuándo se activa cada zona.`;
+st.className='status '+cls;st.querySelector('span').textContent=msg;
+$('tv').textContent=t+' °C';$('hum').setAttribute('aria-pressed',String(S.hum));
+}
+function update(){if(S.t>10)S.heat=true;if(S.t<0)S.cold=true;drawTag();status()}
+$('temp').addEventListener('input',e=>{S.t=+e.target.value;update()});
+$('hum').addEventListener('click',()=>{S.hum=true;update()});
+$('reset').addEventListener('click',()=>{S.heat=S.cold=S.hum=false;S.t=5;$('temp').value=5;update()});
+const Z=[
+{n:'Zona 1',t:'Calor',svg:`<svg viewBox="0 0 160 110">${heatBar(46,8,94,false)}${heatBar(92,8,94,true)}</svg>`,what:'Una barra con material de cambio de fase (PCM) que se derrite arriba de 10 °C.',ok:'Barra sin color.',on:'Cualquier tono de rojo. Es irreversible.'},
+{n:'Zona 2',t:'Frío',svg:`<svg viewBox="0 0 160 110">${coldCell(48,55,32,false)}${coldCell(114,55,32,true)}</svg>`,what:'Una celda con lecitina de soya que detecta congelación abajo de 0 °C.',ok:'Contenido liso y homogéneo.',on:'Se separa y queda en grumos. Es irreversible.'},
+{n:'Zona 3',t:'Humedad',svg:`<svg viewBox="0 0 160 110">${humCard(22,8,54,94,false)}${humCard(86,8,54,94,true)}</svg>`,what:'Una tarjeta indicadora que cambia de color con humedad excesiva.',ok:'Igual al color de referencia impreso.',on:'Otro color. Si dudas, considérala activada.'},
+{n:'Zona 4',t:'Código QR',svg:`<svg viewBox="0 0 160 110"><rect x="40" y="5" width="80" height="80" rx="6" fill="#fff"/>${qr(45,10,4.67)}<text x="80" y="102" text-anchor="middle" font-size="11" fill="currentColor" font-family="sans-serif">ilustrativo</text></svg>`,what:'No es un sensor. Cada tipo de medicamento tiene su propio QR.',ok:'Escanéalo con la cámara del celular.',on:'Abre una ficha digital con información de conservación. Requiere internet.'}
+];
+$('zonecards').innerHTML=Z.map(z=>`<article class="zone"><span class="n">${z.n}</span><h3>${z.t}</h3>${z.svg}<p style="font-size:15px">${z.what}</p><dl><dt>${z.n==='Zona 4'?'Cómo se usa':'Normal'}</dt><dd>${z.ok}</dd><dt>${z.n==='Zona 4'?'Qué muestra':'Activada'}</dt><dd>${z.on}</dd></dl></article>`).join('');
+update();
+}
+</script>
+</body>
+</html>
