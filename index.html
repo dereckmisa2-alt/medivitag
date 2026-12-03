@@ -12,6 +12,14 @@
 <meta property="og:title" content="MediviTag: sabe si tu medicamento se mantuvo en frío">
 <meta property="og:description" content="Etiqueta pasiva para insulinas y vacunas (2 a 8 °C) que marca calor, congelación y humedad. Prototipo del CBTis 228, Parral, Chihuahua.">
 <meta property="og:url" content="https://dereckmisa2-alt.github.io/medivitag/">
+<meta property="og:site_name" content="MediviTag">
+<meta property="og:image" content="https://dereckmisa2-alt.github.io/medivitag/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Etiqueta MediviTag con sus zonas de calor, frío, humedad y código QR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="Equipo MediviTag, CBTis 228">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b4f8a'/%3E%3Crect x='12' y='5' width='8' height='22' rx='4' fill='%23fff'/%3E%3Crect x='14' y='14' width='4' height='11' rx='2' fill='%23d8262c'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Hanken+Grotesk:wght@500;700;800&display=swap" rel="stylesheet">
@@ -139,12 +147,26 @@ details>div{padding:0 4px 14px;font-size:16px}
 footer{font-size:14px;color:var(--soft)}
 footer p{margin:0 0 6px}
 footer a{color:var(--link)}
+.qcard-wrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:clamp(24px,4vw,56px);align-items:center;margin-top:clamp(32px,5vw,56px)}
+.qcard{border:2px dashed var(--soft);border-radius:14px;padding:18px 20px;background:var(--panel)}
+.qhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px}
+.qhead b{font-family:"Hanken Grotesk";font-size:20px}
+.qhead span{font-weight:700;color:var(--soft)}
+.qrow{display:grid;grid-template-columns:18px minmax(0,1fr);gap:12px;padding:8px 0}
+.qrow i{width:16px;height:16px;border-radius:50%;margin-top:5px}
+.qrow b{display:block}
+.okd{background:var(--okc)}.stopd{background:var(--heat)}
+.qfoot{font-size:14px;color:var(--soft);margin:8px 0 0}
+.pbtn{color:var(--ink);border-color:var(--ink)}
+.pbtn:hover{background:var(--panel)}
+details.tests{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--panel)}
+details.tests ul{margin:0 0 8px;padding-left:20px}
 @media(max-width:1000px){.cases{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:900px){.hero .grid,.two,.fichas,.faq{grid-template-columns:minmax(0,1fr)}.zones{grid-template-columns:repeat(2,minmax(0,1fr))}.hero .grid>.fig{order:-1}.qrbox{max-width:320px}}
+@media(max-width:900px){.hero .grid,.two,.fichas,.faq,.qcard-wrap{grid-template-columns:minmax(0,1fr)}.zones{grid-template-columns:repeat(2,minmax(0,1fr))}.hero .copy{display:contents}.hero h1{order:1;margin-bottom:0}.hero .grid>.fig{order:2}.hero .ctrl{order:3;margin-top:0}.hero .copy>p{order:4}.hero .grid{gap:20px}.qrbox{max-width:320px}}
 @media(max-width:600px){nav{flex-wrap:wrap}nav ul{width:100%;margin-inline:-8px}nav a{padding:0 8px}.zones,.who,.verdict,.cases,.flist,.why{grid-template-columns:minmax(0,1fr)}table{font-size:14px}th,td{padding:8px 6px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);font-weight:700}.bar{grid-template-columns:minmax(0,1fr);height:auto;font-size:15px}.bar span{justify-content:space-between;padding:10px 14px;text-align:left}.bar span::after{content:attr(data-r);font-weight:400}.lbl{display:none}}
 @media(prefers-reduced-motion:no-preference){.anim{transition:all .5s ease}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-@media print{.hero{background:#fff;color:#000}.ctrl,nav ul,.skip{display:none}.ice,.contact{background:#fff;color:#000}.card,.dl{border:1px solid #000;color:#000}details>div{display:block}}
+@media print{body.pcard>*:not(main){display:none}body.pcard main>*:not(#que-hacer){display:none}body.pcard #que-hacer>.wrap:not(.qcard-wrap),body.pcard .qside{display:none}body.pcard .qcard{max-width:15cm;background:#fff;color:#000}.hero{background:#fff;color:#000}.ctrl,nav ul,.skip{display:none}.ice,.contact{background:#fff;color:#000}.card,.dl{border:1px solid #000;color:#000}details>div{display:block}}
 </style>
 </head>
 <body>
@@ -153,7 +175,7 @@ footer a{color:var(--link)}
 <div class="wrap">
 <nav aria-label="Secciones"><b>MediviTag</b><ul><li><a href="#que-es">Qué es</a></li><li><a href="#zonas">Las 4 zonas</a></li><li><a href="#que-hacer">Qué hacer</a></li><li><a href="#fichas">Fichas QR</a></li><li><a href="#preguntas">Preguntas</a></li><li><a href="#contacto">Contacto</a></li></ul></nav>
 <div class="grid">
-<div>
+<div class="copy">
 <h1>Sabe si tu medicamento se mantuvo en frío</h1>
 <p>MediviTag es una etiqueta adhesiva para insulinas, vacunas y otros medicamentos que se guardan de 2 a 8 °C. Si estuvieron expuestos a calor, congelación o humedad, la etiqueta lo marca a simple vista y no se borra.</p>
 <div class="ctrl">
@@ -186,6 +208,7 @@ footer a{color:var(--link)}
 <div><b>$21.99</b><span>costo de materiales por pieza (MXN)</span></div>
 </div>
 <div class="warnbox" style="margin-top:18px"><b>Prototipo en validación.</b> MediviTag se está probando en el laboratorio del CBTis 228. Úsala como apoyo visual y no como único criterio. En caso de duda consulta al personal de salud y sigue las indicaciones del fabricante.</div>
+<details class="tests"><summary>Cómo se está probando</summary><div><p>Las etiquetas se pegan en envases de prueba, sin medicamento real, en 3 lotes de 10 piezas:</p><ul><li><b>Lote A</b>, condiciones correctas: 4 °C y 40 % de humedad relativa.</li><li><b>Lote B</b>, calor: 15 °C y 10 % de humedad relativa.</li><li><b>Lote C</b>, congelación: -2 °C y 60 % de humedad relativa.</li></ul><p>Además, 10 personas leerán la etiqueta para medir cuánto tardan en interpretarla. Los resultados todavía no están disponibles; se publicarán aquí cuando el equipo los tenga.</p></div></details>
 </div>
 </div>
 <div class="wrap why">
@@ -245,6 +268,15 @@ footer a{color:var(--link)}
 </ol>
 <p style="margin-top:14px;font-size:15px">Necesitas: la etiqueta MediviTag sin activar (una por envase), el medicamento, un refrigerador funcionando, un paño limpio y seco y buena luz. Recomendado: termómetro de refrigerador y cuaderno. Para el QR, un celular con cámara e internet.</p>
 </div>
+</div>
+<div class="wrap qcard-wrap">
+<div class="qcard" id="consulta">
+<div class="qhead"><b>MediviTag · Consulta rápida</b><span>Conservar de 2 a 8 °C</span></div>
+<div class="qrow"><i class="okd"></i><div><b>Todo normal</b>Barra sin color · celda lisa · tarjeta en su color de referencia. Se siguen las indicaciones del médico.</div></div>
+<div class="qrow"><i class="stopd"></i><div><b>Alguna zona activada: ALTO</b>Barra roja · celda con grumos · tarjeta con otro color. No usar ni desechar. Consultar al médico o a la farmacia.</div></div>
+<p class="qfoot">Zona 1: más de 10 °C (versión con PCM) · Zona 2: menos de 0 °C · Zona 3: humedad · Zona 4: código QR.<br>Contacto: 627 150 6078 · Medivi.Tag.equipo@gmail.com</p>
+</div>
+<div class="qside"><h3>Tarjeta de consulta rápida</h3><p>Imprímela, recórtala y guárdala junto al refrigerador. Es la misma del apéndice A del manual.</p><button type="button" class="pbtn" id="printcard" hidden>Imprimir tarjeta</button></div>
 </div>
 </section>
 
@@ -321,8 +353,8 @@ footer a{color:var(--link)}
 <footer class="band" style="padding-block:24px">
 <div class="wrap">
 <p>MediviTag no reemplaza la evaluación del personal de salud. Ilustraciones de la etiqueta con fines explicativos; el orden de las zonas es el del prototipo y los colores de la tarjeta de humedad pueden variar. Página actualizada el 3 de diciembre de 2026. Manual versión 1.0.</p>
-<p>Fuentes: Manual de usuario e Informe del prototipo MediviTag (CBTis 228, 2026); Secretaría de la Función Pública (2023), Evaluación de la Política Nacional de Vacunación; Angoff et al. (2015), <i>Infectious Diseases in Clinical Practice</i>, 23(4), 184–189; NOM-072-SSA1-2012.</p>
-<p>Texto, ilustraciones y página elaborados con apoyo de inteligencia artificial (Claude, de Anthropic) a partir del material del equipo. La IA no generó datos ni resultados de pruebas.</p>
+<p>Fuentes: <a href="manual-medivitag.pdf">Manual de usuario MediviTag 1.0</a> e Informe del prototipo MediviTag (CBTis 228, 2026); Secretaría de la Función Pública (2023), <a href="https://reposipot.imss.gob.mx/imssbienestar/2023/02_Trimestre/FXXIV/Resultado_16_recomendaciones.pdf">Evaluación de la Política Nacional de Vacunación</a>; Angoff, Wood, Chernock y Tipping (2015), <a href="https://doi.org/10.1097/IPC.0000000000000253">Visual indicators on vaccine boxes as early warning tools to identify potential freeze damage</a>, <i>Infectious Diseases in Clinical Practice</i>, 23(4), 184–189; Secretaría de Salud (2012), <a href="https://farmacopea.org.mx/Repositorio/LegislacionFiles/NOM-072Etiq21nov12.pdf">NOM-072-SSA1-2012</a>.</p>
+<p>Texto, ilustraciones y página elaborados con apoyo de inteligencia artificial (Claude, de Anthropic) a partir del material del equipo. La IA no generó datos ni resultados de pruebas. El código de esta página es abierto y está en <a href="https://github.com/dereckmisa2-alt/medivitag">GitHub</a>.</p>
 </div>
 </footer>
 
@@ -400,6 +432,8 @@ const SP=[['Nombre y registro','MediviTag · 27-AT2346'],['Tipo','Etiqueta adhes
 $('specs').innerHTML=SP.map(r=>`<tr><th scope="row">${r[0]}</th><td>${r[1]}</td></tr>`).join('');
 const G=[['Cadena de frío','Todos los pasos (fabricación, transporte, almacenamiento y hogar) en los que el medicamento se mantiene en su rango de temperatura.'],['Medicamento termolábil','Se daña con los cambios de temperatura, como las insulinas y las vacunas.'],['Material de cambio de fase (PCM)','Pasa de sólido a líquido a cierta temperatura. En la Zona 1 se funde arriba de 10 °C.'],['Lecitina de soya','Sustancia de origen vegetal usada en la Zona 2 como sensor de congelación.'],['Capilaridad','Avance de un líquido por los poros de un material, como el papel filtro de la Zona 1.'],['Indicador irreversible','Cambia de forma permanente y no vuelve a su estado inicial.'],['Condensación','Gotas de agua que se forman cuando un objeto frío toca aire más caliente y húmedo.'],['Humedad relativa (HR)','Qué tanto vapor de agua tiene el aire en relación con el máximo que puede tener a esa temperatura.'],['Umbral','Valor desde el que se activa un indicador (0 °C y 10 °C).']];
 $('glos').innerHTML='<dl style="margin:0">'+G.map(g=>`<dt style="font-weight:700;margin-top:8px">${g[0]}</dt><dd style="margin:0">${g[1]}</dd>`).join('')+'</dl>';
+const pb=$('printcard');let framed=true;try{framed=window.self!==window.top}catch(e){}
+if(!framed&&typeof window.print==='function'){pb.hidden=false;pb.addEventListener('click',()=>{document.body.classList.add('pcard');window.print();setTimeout(()=>document.body.classList.remove('pcard'),500)})}
 update();
 }
 </script>
