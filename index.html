@@ -413,7 +413,7 @@ const C=[
 ['apagon','Apagón o falla del refrigerador','Revisa las etiquetas. Si todo está normal, no pasó de 10 °C ni bajó de 0 °C, pero entre 8 y 10 °C la etiqueta no avisa: en apagones largos, consulta.']];
 $('cases').innerHTML=C.map(c=>`<article class="case"><svg viewBox="0 0 56 56" aria-hidden="true">${ic[c[0]]}</svg><h3>${c[1]}</h3><p>${c[2]}</p></article>`).join('');
 const F=[['Insulinas',[['insulina-rapida','Insulina de acción rápida'],['insulina-nph','Insulina de acción intermedia (NPH)'],['insulina-prolongada','Insulina de acción prolongada (basal)']]],['Vacunas',[['vacuna-influenza','Influenza'],['vacuna-hepatitis-b','Hepatitis B'],['vacuna-td','Tétanos y difteria (Td / Tdpa)'],['vacuna-srp','Triple viral (SRP)'],['vacuna-neumococo','Neumococo'],['vacuna-vph','Virus del papiloma humano (VPH)']]]];
-$('flist').innerHTML=F.map(g=>`<div><h3>${g[0]}</h3><ul>${g[1].map(f=>`<li><a class="chip" href="${FICHAS_URL}?m=${f[0]}">${f[1]}</a></li>`).join('')}</ul></div>`).join('');
+$('flist').innerHTML=F.map(g=>`<div><h3>${g[0]}</h3><ul>${g[1].map(f=>`<li><a class="chip" href="${FICHAS_URL}${f[0]}/">${f[1]}</a></li>`).join('')}</ul></div>`).join('');
 $('bigqr').insertAdjacentHTML('beforeend',`<rect width="41" height="41" fill="#fff"/>${qrSvg(4,4,1)}`);
 const Q=[
 ['¿Necesito internet para leer la etiqueta?','No. Las zonas de calor, frío y humedad se leen a simple vista. Solo el código QR necesita celular con internet.'],
